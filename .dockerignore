@@ -1,0 +1,30 @@
+# .dockerignore
+# =====================================================================
+# Exclude build artifacts, package managers, and development logs
+# =====================================================================
+
+node_modules/
+.npm/
+dist/
+build/
+.cache/
+*.log
+.git/
+.gitignore
+.env
+.env.local
+.env.*.local
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.db
+db.sqlite3
+.pytest_cache/
+.DS_Store
+Dockerfile
+Dockerfile.node
+docker-compose.yml
+README.md
+DOCUMENTATION.md

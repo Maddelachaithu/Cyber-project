@@ -1,0 +1,83 @@
+# docker-compose.yml
+# =====================================================================
+# B.Tech Cyber Security Final Year Project: Container Orchestration
+# Platform: Cyber Security Learning & Attack Simulation Platform
+# Save Location: /docker-compose.yml
+# =====================================================================
+
+version: '3.8'
+
+services:
+  # 1. Secured relational MySQL database storage
+  db:
+    image: mysql:8.0
+    container_name: cyber_mysql_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: cyber_root_secure_password_9032
+      MYSQL_DATABASE: cyber_security_platform
+      MYSQL_USER: cyber_user
+      MYSQL_PASSWORD: cyber_secure_pass_4291
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # Automates schema instantiation on first boot
+      - ./seed.sql:/docker-entrypoint-initdb.d/seed.sql
+    networks:
+      - cyber_net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pcyber_root_secure_password_9032"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 2. Python Flask Backend Server (API & Admin Dashboard)
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cyber_flask_backend
+    restart: always
+    environment:
+      - FLASK_ENV=production
+      - SECRET_KEY=cyber_security_final_year_project_secret_1239
+      - DB_USER=cyber_user
+      - DB_PASSWORD=cyber_secure_pass_4291
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_NAME=cyber_security_platform
+      - DATABASE_URL=mysql+pymysql://cyber_user:cyber_secure_pass_4291@db:3306/cyber_security_platform
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - cyber_net
+
+  # 3. Express + React/Vite Full-Stack UI Server
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.node
+    container_name: cyber_react_frontend
+    restart: always
+    environment:
+      - NODE_ENV=production
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - BACKEND_API_URL=http://backend:5000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - cyber_net
+
+volumes:
+  mysql_data:
+    driver: local
+
+networks:
+  cyber_net:
+    driver: bridge

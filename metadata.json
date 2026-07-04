@@ -1,0 +1,6 @@
+{
+  "name": "Cyber Security Learning & Attack Simulation Platform",
+  "description": "An interactive, safe learning environment with CTF challenges, attack simulations, study guides, and progress tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

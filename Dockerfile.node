@@ -1,0 +1,51 @@
+# Dockerfile.node
+# =====================================================================
+# B.Tech Cyber Security Final Year Project: React/Express Containerization
+# Platform: Cyber Security Learning & Attack Simulation Platform
+# Save Location: /Dockerfile.node
+# =====================================================================
+
+# Stage 1: Build static assets
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+
+# Copy dependency configs
+COPY package*.json tsconfig.json vite.config.ts server.ts ./
+COPY src/ ./src/
+COPY public/ ./public/
+COPY index.html ./
+
+# Install npm packages and build the full-stack bundle
+RUN npm ci && \
+    npm run build
+
+# Stage 2: Production runtime image
+FROM node:20-alpine AS runner
+
+WORKDIR /app
+
+ENV NODE_ENV=production \
+    PORT=3000
+
+# Copy necessary production items
+COPY package*.json ./
+RUN npm ci --omit=dev
+
+# Copy compiled files from builder
+COPY --from=builder /app/dist ./dist
+
+# Create non-root system user for sandbox security
+RUN addgroup -g 10001 cyber_group && \
+    adduser -D -u 10001 -G cyber_group cyber_node
+
+USER cyber_node
+
+EXPOSE 3000
+
+# Healthcheck to verify Express/Vite availability
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+  CMD node -e "require('http').get('http://localhost:3000/api/health', (res) => { if (res.statusCode === 200) process.exit(0); else process.exit(1); })"
+
+# Start the bundled Express Node server
+CMD ["npm", "run", "start"]
